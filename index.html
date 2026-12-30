@@ -65,7 +65,10 @@ h1 i{font-style:normal;display:block;transform-origin:50% 60% -.35em;background:
 .pick button::before{content:"";width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,var(--da) 35%,var(--db));transition:transform .5s cubic-bezier(.2,1.7,.4,1),box-shadow .4s;transform:scale(.55)}
 .pick button:hover::before{transform:scale(.75)}.pick button[aria-pressed=true]{opacity:1}.pick button[aria-pressed=true]::before{transform:none;box-shadow:0 0 26px var(--db)}
 .many{display:flex;align-items:center;gap:.5em;font:800 1.05rem/1 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;text-shadow:0 1px 8px #000;font-variant-numeric:tabular-nums}.many[hidden]{display:none}
-.many .reel{display:inline-flex;height:1.15em;overflow:hidden;font-size:1.5em;line-height:1.15;color:var(--a);transition:color .9s}.many .reel i{font-style:normal;display:block;white-space:pre;text-align:center;transition:transform 1.6s cubic-bezier(.16,1,.3,1)}
+.many .reel{display:inline-flex;height:29px;overflow:hidden;font-size:25px;line-height:29px;color:var(--a);transition:color .9s}.many .reel i{font-style:normal;display:block;white-space:pre;text-align:center;transition:transform 1.6s cubic-bezier(.16,1,.3,1)}
+.see{font:700 .92rem/1 inherit;font-family:inherit;color:#0c1a18;background:var(--a);border:0;border-radius:99px;padding:.45em .8em;margin-left:.35em;cursor:pointer;transition:transform .25s var(--ease),background .9s}.see:hover{transform:scale(1.07)}.see[hidden]{display:none}
+.who2{margin:auto;width:min(460px,90vw);max-height:76vh;border:1px solid #ffffff2e;border-radius:22px;padding:24px;color:var(--ink);background:#0c2927f2;box-shadow:0 30px 90px #000b;user-select:text;-webkit-user-select:text}.who2::backdrop{background:#020c0bb3}.who2[open]{animation:rise .45s var(--ease)}@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.94)}}
+.who2 h2{font:800 1.4rem/1.2 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif}.who2 p{color:#c4d2ca;font-size:.92rem;margin-top:4px}.who2 ul{list-style:none;padding:0;margin:16px 0;display:flex;flex-wrap:wrap;gap:8px}.who2 li a{display:block;padding:7px 14px;border-radius:99px;background:#ffffff17;font-weight:700;text-decoration:none}.who2 li a:hover{background:var(--b);color:#0c1a18}.who2 .see{margin:0;padding:.7em 1.3em}
 .small{font-size:.86rem;color:#dbe6de;text-align:center;text-shadow:0 1px 8px #000}
 :focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -86,10 +89,11 @@ h1 i{font-style:normal;display:block;transform-origin:50% 60% -.35em;background:
 </div></main>
 <div class="foot2">
   <a class="go" id="go" href="https://turtlethan.github.io/chess-mac/">Get Chess.mac</a>
-  <p class="many" id="many" hidden><span class="reel" id="reel" aria-hidden="true"></span><span id="manysay"></span></p>
+  <p class="many" id="many" hidden><span class="reel" id="reel" aria-hidden="true"></span><span id="manysay"></span><button type="button" class="see" id="see" hidden>See who</button></p>
   <div class="pick" role="group" aria-label="Pick your computer"><button type="button" class="mac" aria-pressed="true">Chess.mac</button><button type="button" class="pc" aria-pressed="false">Chess.pc</button><button type="button" class="cb" aria-pressed="false">Chess.chromebook</button></div>
   <p class="small">Free. Link them with a code and your turtle is the same on all three. Unofficial, not made by Chess.com. Pieces: <a href="https://github.com/lichess-org/lila/tree/master/public/piece/maestro">Maestro</a> by sadsnake1, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>.</p>
 </div>
+<dialog class="who2" id="who" aria-labelledby="whohead"><h2 id="whohead">Playing with Chess.apps</h2><p>People who chose to show their Chess.com name.</p><ul id="whol"></ul><form method="dialog"><button class="see">Close</button></form></dialog>
 <noscript><p class="small"><a href="https://turtlethan.github.io/chess-mac/">Chess.mac</a> · <a href="https://turtlethan.github.io/chess-pc/">Chess.pc</a> · <a href="https://turtlethan.github.io/chess-chromebook/">Chess.chromebook</a></p></noscript>
 <p class="sr" aria-live="polite" id="live"></p><div class="white" id="white"></div><canvas id="fx" aria-hidden="true"></canvas>
 <script>
@@ -183,9 +187,9 @@ function dive(e) {   // into the screen, and out on that app's page
 addEventListener('pageshow', e => { if (e.persisted) { leaving = false; zoom = 0; $('white').getAnimations().forEach(a => a.cancel()); } });
 $('go').addEventListener('click', dive);
 document.querySelectorAll('.pick button').forEach((b, k) => b.addEventListener('click', () => { if (!leaving && k !== mod(now)) select(near(k)); }));
-addEventListener('keydown', e => { if (e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') turn(1); else if (e.key === 'ArrowLeft') turn(-1); });
+addEventListener('keydown', e => { if ($('who').open || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') turn(1); else if (e.key === 'ArrowLeft') turn(-1); });
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !still) { px = e.clientX / innerWidth * 2 - 1; py = e.clientY / innerHeight * 2 - 1; } }, { passive: true });
-let wheel = 0; addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (e.ctrlKey || Math.abs(d) < 12 || performance.now() - wheel < 650) return; wheel = performance.now(); turn(Math.sign(d)); }, { passive: true });
+let wheel = 0; addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if ($('who').open || e.ctrlKey || Math.abs(d) < 12 || performance.now() - wheel < 650) return; wheel = performance.now(); turn(Math.sign(d)); }, { passive: true });
 stage.addEventListener('pointerdown', e => { if (e.button || leaving) return; drag = { x: e.clientX, at: spin, moved: 0, v: 0, px: e.clientX, id: e.pointerId }; stage.setPointerCapture(e.pointerId); stage.classList.add('drag'); });
 stage.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; drag.moved = Math.max(drag.moved, Math.abs(d)); drag.v = drag.v * .7 + (e.clientX - drag.px) * .3; drag.px = e.clientX; if (!still) spin = drag.at - d / (devs[0].offsetWidth * 1.1); });
 const drop = e => { if (!drag) return; const d = drag; drag = null; stage.classList.remove('drag'); if (e.type === 'pointercancel') return; const gone = e.clientX - d.x;
@@ -199,10 +203,15 @@ function people(n) {   // each digit is a strip of numbers that rolls to its pla
   if (n === count || !Number.isInteger(n) || n < 1) return; const reel = $('reel'), digits = n.toLocaleString('en-US'); count = n;
   if (reel.children.length !== digits.length) reel.innerHTML = [...digits].map(c => c === ',' ? '<i>,</i>' : `<i>${[...'0123456789'].join('\n')}</i>`).join('');
   $('many').hidden = false; reel.offsetWidth;
-  [...digits].forEach((c, i) => { if (c !== ',') { reel.children[i].style.transitionDelay = i * .09 + 's'; reel.children[i].style.transform = `translateY(${-c * 1.15}em)`; } });
+  [...digits].forEach((c, i) => { if (c !== ',') { reel.children[i].style.transitionDelay = i * .09 + 's'; reel.children[i].style.transform = `translateY(${-c * 29}px)`; } });
   $('manysay').innerHTML = `<span class="sr">${digits} </span>${n === 1 ? 'person uses' : 'people use'} Chess.apps`;
 }
-const ask = () => { if (!document.hidden || count < 0) fetch('https://chess-mac-badges.turtlethan.workers.dev/count').then(r => r.ok ? r.json() : null).then(d => people(d?.all)).catch(() => {}); };
+function names(l) {
+  if (!Array.isArray(l)) return; l = l.filter(n => /^[A-Za-z0-9_-]{3,25}$/.test(n)); $('see').hidden = !l.length;
+  $('whol').replaceChildren(...l.map(n => { const li = document.createElement('li'), a = document.createElement('a'); a.href = 'https://www.chess.com/member/' + n; a.textContent = n; a.target = '_blank'; a.rel = 'noopener'; li.append(a); return li; }));
+}
+$('see').addEventListener('click', () => $('who').showModal()); $('who').addEventListener('click', e => { if (e.target === $('who')) $('who').close(); });
+const ask = () => { if (!document.hidden || count < 0) fetch('https://chess-mac-badges.turtlethan.workers.dev/count').then(r => r.ok ? r.json() : null).then(d => people(d?.all)).catch(() => {}).then(() => fetch('https://chess-mac-badges.turtlethan.workers.dev/names')).then(r => r.ok ? r.json() : null).then(names).catch(() => {}); };
 ask(); setInterval(ask, 60000); document.addEventListener('visibilitychange', () => { if (count < 0) ask(); });
 
 // Starts on the visitor's own computer, or the one in the address
