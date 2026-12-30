@@ -64,6 +64,8 @@ h1 i{font-style:normal;display:block;transform-origin:50% 60% -.35em;background:
 .pick button{position:relative;z-index:1;border:0;background:none;color:#f4f8f2;text-shadow:0 1px 8px #000,0 0 3px #000;font:700 clamp(.82rem,1.2vw,1rem)/1.2 inherit;font-family:inherit;padding:0 10px;cursor:pointer;display:grid;justify-items:center;gap:8px;opacity:.9;transition:opacity .3s}
 .pick button::before{content:"";width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,var(--da) 35%,var(--db));transition:transform .5s cubic-bezier(.2,1.7,.4,1),box-shadow .4s;transform:scale(.55)}
 .pick button:hover::before{transform:scale(.75)}.pick button[aria-pressed=true]{opacity:1}.pick button[aria-pressed=true]::before{transform:none;box-shadow:0 0 26px var(--db)}
+.many{display:flex;align-items:center;gap:.5em;font:800 1.05rem/1 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;text-shadow:0 1px 8px #000;font-variant-numeric:tabular-nums}.many[hidden]{display:none}
+.many .reel{display:inline-flex;height:1.15em;overflow:hidden;font-size:1.5em;line-height:1.15;color:var(--a);transition:color .9s}.many .reel i{font-style:normal;display:block;white-space:pre;text-align:center;transition:transform 1.6s cubic-bezier(.16,1,.3,1)}
 .small{font-size:.86rem;color:#dbe6de;text-align:center;text-shadow:0 1px 8px #000}
 :focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:10px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -84,6 +86,7 @@ h1 i{font-style:normal;display:block;transform-origin:50% 60% -.35em;background:
 </div></main>
 <div class="foot2">
   <a class="go" id="go" href="https://turtlethan.github.io/chess-mac/">Get Chess.mac</a>
+  <p class="many" id="many" hidden><span class="reel" id="reel" aria-hidden="true"></span><span id="manysay"></span></p>
   <div class="pick" role="group" aria-label="Pick your computer"><button type="button" class="mac" aria-pressed="true">Chess.mac</button><button type="button" class="pc" aria-pressed="false">Chess.pc</button><button type="button" class="cb" aria-pressed="false">Chess.chromebook</button></div>
   <p class="small">Free. Link them with a code and your turtle is the same on all three. Unofficial, not made by Chess.com. Pieces: <a href="https://github.com/lichess-org/lila/tree/master/public/piece/maestro">Maestro</a> by sadsnake1, <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="license">CC BY-NC-SA 4.0</a>.</p>
 </div>
@@ -189,6 +192,18 @@ const drop = e => { if (!drag) return; const d = drag; drag = null; stage.classL
   if (d.moved < 7) { const hit = document.elementsFromPoint(e.clientX, e.clientY).map(x => x.closest('.dev')).find(Boolean); if (!hit) return void window.pulse?.(e.clientX, e.clientY); const k = devs.indexOf(hit); return k === mod(now) ? dive() : select(near(k)); }
   if (Math.abs(gone) > 50 || Math.abs(d.v) > 6) turn(gone < 0 ? 1 : -1); };
 stage.addEventListener('pointerup', drop); stage.addEventListener('pointercancel', drop);
+
+// ---- How many people use the apps: everyone on the badge list. Hidden if the server doesn't answer
+let count = -1;
+function people(n) {   // each digit is a strip of numbers that rolls to its place
+  if (n === count || !Number.isInteger(n) || n < 1) return; const reel = $('reel'), digits = n.toLocaleString('en-US'); count = n;
+  if (reel.children.length !== digits.length) reel.innerHTML = [...digits].map(c => c === ',' ? '<i>,</i>' : `<i>${[...'0123456789'].join('\n')}</i>`).join('');
+  $('many').hidden = false; reel.offsetWidth;
+  [...digits].forEach((c, i) => { if (c !== ',') { reel.children[i].style.transitionDelay = i * .09 + 's'; reel.children[i].style.transform = `translateY(${-c * 1.15}em)`; } });
+  $('manysay').innerHTML = `<span class="sr">${digits} </span>${n === 1 ? 'person uses' : 'people use'} Chess.apps`;
+}
+const ask = () => { if (!document.hidden || count < 0) fetch('https://chess-mac-badges.turtlethan.workers.dev/count').then(r => r.ok ? r.json() : null).then(d => people(d?.all)).catch(() => {}); };
+ask(); setInterval(ask, 60000); document.addEventListener('visibilitychange', () => { if (count < 0) ask(); });
 
 // Starts on the visitor's own computer, or the one in the address
 const mine = APPS.findIndex(a => '#' + a.end === location.hash), ua = navigator.userAgent, first = mine >= 0 ? mine : /CrOS/.test(ua) ? 2 : /Windows/.test(ua) ? 1 : 0;
