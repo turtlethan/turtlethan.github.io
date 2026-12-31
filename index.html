@@ -127,7 +127,7 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches, $ = id => d
 // zoom: that site knows how to grow out of the screen here (arrive.py puts that in)
 const APPS = [
   { end: 'mac', name: 'Chess.mac', to: 'chess-mac', zoom: true, a: '#9fe8ff', b: '#3d9bff', sea: [.72, 1.12, 1.62], tag: 'Chess.com in its own Mac app, with your music along the top and a turtle in the menu bar.' },
-  { end: 'pc', name: 'Chess.pc', to: 'chess-pc', zoom: false, a: '#dcb2ff', b: '#7f78ff', sea: [1.16, .86, 1.72], tag: 'Chess.com in its own Windows app, with your music along the top and a turtle by the clock.' },
+  { end: 'pc', name: 'Chess.pc', to: 'chess-pc', zoom: true, a: '#dcb2ff', b: '#7f78ff', sea: [1.16, .86, 1.72], tag: 'Chess.com in its own Windows app, with your music along the top and a turtle by the clock.' },
   { end: 'chromebook', name: 'Chess.chromebook', to: 'chess-chromebook', zoom: true, a: '#ffe066', b: '#4fd98a', sea: [1.22, 1.3, .74], tag: 'Chess.com in its own Chromebook app, with a few hundred turtles to hatch.' }];
 const url = i => APPS[i].to + '/', mod = n => (n % 3 + 3) % 3;
 
