@@ -236,6 +236,8 @@ addEventListener('pagereveal', e => {
   e.viewTransition.finished.finally(() => h.classList.remove('zoomout'));
 });
 addEventListener('pageshow', e => { if (e.persisted) { leaving = false; last = 0; document.body.getAnimations().forEach(a => a.cancel()); $('veil').getAnimations().forEach(a => a.cancel()); } });
+// The sites' pieces and icons are fetched early, so nothing pops in after the zoom
+addEventListener('load', () => setTimeout(() => APPS.forEach((a, i) => ['icon.png', ...[...'KQRBNP'].flatMap(k => [`pieces/w${k}.svg`, `pieces/b${k}.svg`])].forEach(f => { new Image().src = url(i) + f; })), 300));
 $('go').addEventListener('click', dive);
 document.querySelectorAll('.pick button').forEach((b, k) => b.addEventListener('click', () => { if (!leaving && k !== mod(now)) select(near(k)); }));
 addEventListener('keydown', e => { if ($('who').open || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') turn(1); else if (e.key === 'ArrowLeft') turn(-1); });
